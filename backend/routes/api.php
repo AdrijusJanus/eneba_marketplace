@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FooterController;
 use App\Http\Controllers\Api\HomepageController;
 use App\Http\Controllers\Api\LocaleController;
@@ -18,3 +19,17 @@ Route::get('/homepage/blocks/{key}', [HomepageController::class, 'show'])
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/filters', [ProductController::class, 'filters']);
 Route::get('/products/{product}', [ProductController::class, 'show'])->whereNumber('product');
+
+// Authentication (Sanctum Bearer tokens). Limited to 10 attempts a minute
+// per IP to slow down password guessing.
+Route::prefix('auth')->group(function () {
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('/register', [AuthController::class, 'register']);
+        Route::post('/login', [AuthController::class, 'login']);
+    });
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::get('/user', [AuthController::class, 'me']);
+    });
+});

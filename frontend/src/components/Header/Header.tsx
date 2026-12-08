@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CartIcon } from './icons'
+import { AccountButtons } from './AccountButtons'
 import { LocaleIndicator } from './LocaleIndicator'
 import { Logo } from './Logo'
 import { SearchBar } from './SearchBar'
@@ -28,12 +29,7 @@ export function Header({ bottom }: HeaderProps) {
             <CartIcon />
           </Link>
 
-          <Link to="/login" className="header-button">
-            Log in
-          </Link>
-          <Link to="/register" className="header-button header-button--primary">
-            Register
-          </Link>
+          <AccountButtons />
         </div>
       </div>
 

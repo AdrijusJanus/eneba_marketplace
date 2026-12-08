@@ -1,0 +1,73 @@
+/* The whole page uses the footer's colour; the form card is a lighter purple. */
+.auth-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--violet-900);
+}
+
+.auth-page__top {
+  padding: 24px var(--page-inline) 0;
+}
+
+.auth-page__logo {
+  display: inline-flex;
+  border-radius: 10px;
+}
+
+.auth-page__logo:focus-visible {
+  outline: 2px solid var(--on-band);
+  outline-offset: 3px;
+}
+
+.auth-page__main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  align-items: center;
+  gap: 48px;
+  padding: 48px var(--page-inline) 80px;
+}
+
+.auth-page__greeting {
+  max-width: 11ch;
+  font-family: var(--heading);
+  font-size: clamp(48px, 7vw, 96px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -2px;
+  color: #fff;
+}
+
+.auth-card {
+  padding: 40px;
+  border-radius: 16px;
+  color: var(--on-band-muted);
+  background: var(--band-1);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.45);
+}
+
+/* The footer blends into the page; a thin line separates them. */
+.auth-page .site-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 900px) {
+  .auth-page__main {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 32px;
+    padding-top: 32px;
+  }
+
+  .auth-page__greeting {
+    max-width: none;
+    font-size: 44px;
+    letter-spacing: -1px;
+  }
+
+  .auth-card {
+    padding: 28px 20px;
+  }
+}

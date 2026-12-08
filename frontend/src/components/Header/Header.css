@@ -223,3 +223,25 @@
     padding: 0 10px;
   }
 }
+
+/* Signed-in user */
+
+.account-buttons__email {
+  max-width: 220px;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--on-band);
+}
+
+.account-buttons__placeholder {
+  width: 190px;
+  height: 40px;
+}
+
+@media (max-width: 768px) {
+  .account-buttons__email {
+    display: none;
+  }
+}
