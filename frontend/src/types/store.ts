@@ -1,6 +1,6 @@
 import type { Product } from './homepage'
 
-export type ProductSort = 'newest' | 'oldest' | 'name_asc' | 'name_desc'
+export type ProductSort = 'relevance' | 'newest' | 'oldest' | 'name_asc' | 'name_desc'
 
 export interface StoreQuery {
   q: string

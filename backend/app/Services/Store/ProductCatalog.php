@@ -4,6 +4,7 @@ namespace App\Services\Store;
 
 use App\Models\Genre;
 use App\Models\Product;
+use App\Services\Search\FuzzyMatcher;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -12,6 +13,11 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class ProductCatalog
 {
+    /** Most search matches considered, best first. */
+    private const MAX_SEARCH_RESULTS = 500;
+
+    public function __construct(private readonly FuzzyMatcher $matcher) {}
+
     /**
      * @param  array{q?: ?string, platforms?: ?array<int, string>, regions?: ?array<int, string>, genres?: ?array<int, string>, price_min?: mixed, price_max?: mixed}  $filters
      * @return LengthAwarePaginator<int, Product>
@@ -19,12 +25,29 @@ class ProductCatalog
     public function search(array $filters, ProductSort $sort, int $perPage): LengthAwarePaginator
     {
         $query = Product::query()->active();
+        $this->applyFilters($query, $filters);
 
+        $ranking = null;
         if (filled($filters['q'] ?? null)) {
-            $term = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($filters['q']));
-            $query->where('title', 'like', "%{$term}%");
+            // Rank the names of the products the filters allow, then keep only matches.
+            $ranking = array_slice(
+                array_keys($this->matcher->rank($filters['q'], (clone $query)->pluck('title', 'id'))),
+                0,
+                self::MAX_SEARCH_RESULTS,
+            );
+            $query->whereIn('id', $ranking === [] ? [0] : $ranking);
         }
 
+        $this->applySort($query, $sort, $ranking);
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyFilters(Builder $query, array $filters): void
+    {
         if (! empty($filters['platforms'])) {
             $query->whereIn('platform', $filters['platforms']);
         }
@@ -44,10 +67,6 @@ class ProductCatalog
         if (is_numeric($filters['price_max'] ?? null)) {
             $query->where('price', '<=', $filters['price_max']);
         }
-
-        $this->applySort($query, $sort);
-
-        return $query->paginate($perPage)->withQueryString();
     }
 
     /**
@@ -92,9 +111,18 @@ class ProductCatalog
         ];
     }
 
-    private function applySort(Builder $query, ProductSort $sort): void
+    /**
+     * @param  list<int>|null  $ranking  Search matches, best first; null when not searching.
+     */
+    private function applySort(Builder $query, ProductSort $sort, ?array $ranking): void
     {
+        // "Best match" only means something for a search; otherwise show newest first.
+        if ($sort === ProductSort::Relevance && $ranking === null) {
+            $sort = ProductSort::Newest;
+        }
+
         match ($sort) {
+            ProductSort::Relevance => $this->orderByRanking($query, $ranking),
             ProductSort::NameAsc => $query->orderBy('title'),
             ProductSort::NameDesc => $query->orderByDesc('title'),
             // Products without a release date go last in both directions.
@@ -104,5 +132,25 @@ class ProductCatalog
 
         // Stable order when values tie, so pages never repeat or skip products.
         $query->orderBy('id');
+    }
+
+    /**
+     * Order rows in the ranking's order (best match first).
+     *
+     * @param  list<int>  $ranking
+     */
+    private function orderByRanking(Builder $query, array $ranking): void
+    {
+        if ($ranking === []) {
+            return;
+        }
+
+        $cases = implode(' ', array_fill(0, count($ranking), 'WHEN ? THEN ?'));
+        $bindings = [];
+        foreach ($ranking as $position => $id) {
+            array_push($bindings, $id, $position);
+        }
+
+        $query->orderByRaw("CASE id {$cases} END", $bindings);
     }
 }

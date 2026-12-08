@@ -3,6 +3,7 @@ import { Footer } from './components/Footer/Footer'
 import { CategoryNav } from './components/Header/CategoryNav'
 import { Header } from './components/Header/Header'
 import Homepage from './pages/Homepage'
+import ProductPage from './pages/ProductPage'
 import StorePage from './pages/StorePage'
 
 function App() {
@@ -12,6 +13,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/store" element={<StorePage />} />
+        <Route path="/product/:id" element={<ProductPage />} />
       </Routes>
       <Footer />
     </BrowserRouter>

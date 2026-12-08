@@ -17,3 +17,4 @@ Route::get('/homepage/blocks/{key}', [HomepageController::class, 'show'])
 
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/filters', [ProductController::class, 'filters']);
+Route::get('/products/{product}', [ProductController::class, 'show'])->whereNumber('product');

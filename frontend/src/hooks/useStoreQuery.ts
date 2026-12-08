@@ -2,17 +2,33 @@ import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { ProductSort, StoreQuery } from '../types/store'
 
-export const SORT_OPTIONS: { value: ProductSort; label: string }[] = [
+interface SortOption {
+  value: ProductSort
+  label: string
+  /** Only offered while searching. */
+  searchOnly?: boolean
+}
+
+const SORT_OPTIONS: SortOption[] = [
+  { value: 'relevance', label: 'Best match', searchOnly: true },
   { value: 'newest', label: 'Newest first' },
   { value: 'oldest', label: 'Oldest first' },
   { value: 'name_asc', label: 'Name: A to Z' },
   { value: 'name_desc', label: 'Name: Z to A' },
 ]
 
-const DEFAULT_SORT: ProductSort = 'newest'
+/** The sort options that apply: "Best match" only when there is a search. */
+export function sortOptionsFor(q: string): SortOption[] {
+  return SORT_OPTIONS.filter((option) => !option.searchOnly || q !== '')
+}
 
-function isSort(value: string | null): value is ProductSort {
-  return SORT_OPTIONS.some((option) => option.value === value)
+/** Searches show the best matches first; browsing shows the newest first. */
+function defaultSort(q: string): ProductSort {
+  return q ? 'relevance' : 'newest'
+}
+
+function isSort(value: string | null, q: string): value is ProductSort {
+  return sortOptionsFor(q).some((option) => option.value === value)
 }
 
 function isPrice(value: string | null): value is string {
@@ -30,19 +46,20 @@ export function useStoreQuery(): [StoreQuery, (change: StoreQueryChange) => void
   const [searchParams, setSearchParams] = useSearchParams()
 
   const query = useMemo<StoreQuery>(() => {
+    const q = searchParams.get('q')?.trim() ?? ''
     const sort = searchParams.get('sort')
     const page = Number(searchParams.get('page'))
     const priceMin = searchParams.get('price_min')
     const priceMax = searchParams.get('price_max')
 
     return {
-      q: searchParams.get('q')?.trim() ?? '',
+      q,
       platforms: searchParams.getAll('platform'),
       regions: searchParams.getAll('region'),
       genres: searchParams.getAll('genre'),
       priceMin: isPrice(priceMin) ? priceMin : '',
       priceMax: isPrice(priceMax) ? priceMax : '',
-      sort: isSort(sort) ? sort : DEFAULT_SORT,
+      sort: isSort(sort, q) ? sort : defaultSort(q),
       page: Number.isInteger(page) && page > 1 ? page : 1,
     }
   }, [searchParams])
@@ -51,6 +68,7 @@ export function useStoreQuery(): [StoreQuery, (change: StoreQueryChange) => void
     (change: StoreQueryChange) => {
       // Any change other than the page itself starts again from page 1.
       const next: StoreQuery = { ...query, page: 1, ...change }
+      if (!isSort(next.sort, next.q)) next.sort = defaultSort(next.q)
       const params = new URLSearchParams()
 
       if (next.q) params.set('q', next.q)
@@ -59,7 +77,7 @@ export function useStoreQuery(): [StoreQuery, (change: StoreQueryChange) => void
       next.genres.forEach((value) => params.append('genre', value))
       if (next.priceMin) params.set('price_min', next.priceMin)
       if (next.priceMax) params.set('price_max', next.priceMax)
-      if (next.sort !== DEFAULT_SORT) params.set('sort', next.sort)
+      if (next.sort !== defaultSort(next.q)) params.set('sort', next.sort)
       if (next.page > 1) params.set('page', String(next.page))
 
       setSearchParams(params)

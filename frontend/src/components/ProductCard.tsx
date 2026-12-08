@@ -1,9 +1,7 @@
-import type { Money, Product } from '../types/homepage'
+import { Link } from 'react-router-dom'
+import type { Product } from '../types/homepage'
+import { formatMoney } from '../utils/money'
 import './ProductCard.css'
-
-function formatMoney({ amount, currency }: Money): string {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount)
-}
 
 interface ProductCardProps {
   product: Product
@@ -11,7 +9,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   return (
-    <article className="product-card">
+    <Link to={`/product/${product.id}`} className="product-card">
       <div className="product-card__media">
         {product.image_url ? (
           <img src={product.image_url} alt="" loading="lazy" />
@@ -45,6 +43,6 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
       </div>
-    </article>
+    </Link>
   )
 }

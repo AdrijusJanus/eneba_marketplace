@@ -23,6 +23,9 @@ class ProductFactory extends Factory
             'platform' => $this->faker->randomElement(['Steam', 'Xbox', 'PlayStation', 'Nintendo', 'EA App', 'Ubisoft Connect']),
             'region' => $this->faker->randomElement(['Global', 'Europe', 'North America']),
             'image_url' => null,
+            'description' => $this->faker->paragraphs(3, true),
+            'developer' => $this->faker->company(),
+            'publisher' => $this->faker->company(),
             'price' => $hasDiscount
                 ? round($originalPrice * $this->faker->randomFloat(2, 0.2, 0.9), 2)
                 : $originalPrice,

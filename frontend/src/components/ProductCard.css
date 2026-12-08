@@ -1,6 +1,7 @@
 .product-card {
   display: flex;
   flex-direction: column;
+  text-decoration: none;
   color: var(--on-band-muted);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
@@ -88,4 +89,9 @@
 
 .product-card__rating {
   font-size: 14px;
+}
+
+.product-card:focus-visible {
+  outline: 2px solid var(--on-band);
+  outline-offset: 3px;
 }

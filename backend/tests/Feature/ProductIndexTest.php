@@ -44,12 +44,47 @@ class ProductIndexTest extends TestCase
         $this->assertSame(['Space Raiders'], $this->titles('?q=raid'));
     }
 
-    public function test_search_treats_wildcards_literally(): void
+    public function test_search_copes_with_typos_and_partial_names(): void
+    {
+        $this->product(['title' => 'Space Raiders']);
+        $this->product(['title' => 'Farm Life']);
+
+        $this->assertSame(['Space Raiders'], $this->titles('?q=sapce'));
+        $this->assertSame(['Space Raiders'], $this->titles('?q=spa+raid'));
+        $this->assertSame([], $this->titles('?q=zombie'));
+    }
+
+    public function test_search_results_are_ordered_by_best_match_by_default(): void
+    {
+        $this->product(['title' => 'Space Raiders Deluxe Edition', 'release_date' => '2025-01-01']);
+        $this->product(['title' => 'Space Raiders', 'release_date' => '2020-01-01']);
+        $this->product(['title' => 'Spice Raiders', 'release_date' => '2024-01-01']);
+
+        $this->assertSame(
+            ['Space Raiders', 'Space Raiders Deluxe Edition', 'Spice Raiders'],
+            $this->titles('?q=space+raiders'),
+        );
+
+        // An explicit sort still applies to the matches.
+        $this->assertSame(
+            ['Space Raiders Deluxe Edition', 'Spice Raiders', 'Space Raiders'],
+            $this->titles('?q=space+raiders&sort=newest'),
+        );
+    }
+
+    public function test_search_combines_with_filters(): void
+    {
+        $this->product(['title' => 'Space Raiders', 'platform' => 'Steam']);
+        $this->product(['title' => 'Space Raiders Xbox', 'platform' => 'Xbox']);
+
+        $this->assertSame(['Space Raiders Xbox'], $this->titles('?q=spcae&platforms[]=Xbox'));
+    }
+
+    public function test_search_with_only_symbols_finds_nothing(): void
     {
         $this->product(['title' => '100% Orange']);
-        $this->product(['title' => 'Plain Title']);
 
-        $this->assertSame(['100% Orange'], $this->titles('?q=%25'));
+        $this->assertSame([], $this->titles('?q=%25'));
     }
 
     public function test_filters_by_platform_region_and_price(): void

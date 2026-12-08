@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ProductCard } from '../components/ProductCard'
 import { FilterSidebar } from '../components/Store/FilterSidebar'
 import { Pagination } from '../components/Store/Pagination'
-import { SORT_OPTIONS, useStoreQuery } from '../hooks/useStoreQuery'
+import { sortOptionsFor, useStoreQuery } from '../hooks/useStoreQuery'
 import { getProducts, getStoreFilters } from '../services/store'
 import type { ProductListResponse, ProductSort, StoreFilterOptions } from '../types/store'
 import './StorePage.css'
@@ -87,7 +87,7 @@ export default function StorePage() {
               value={query.sort}
               onChange={(event) => updateQuery({ sort: event.target.value as ProductSort })}
             >
-              {SORT_OPTIONS.map((option) => (
+              {sortOptionsFor(query.q).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
