@@ -1,0 +1,225 @@
+.site-header {
+  color: var(--on-band);
+}
+
+.site-header__top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  min-height: 80px;
+  padding: 0 var(--page-inline);
+  background: var(--band-1);
+}
+
+.site-header__bottom {
+  min-height: 52px;
+  padding: 0 var(--page-inline);
+  background: var(--band-2);
+}
+
+.site-header__logo {
+  display: flex;
+  border-radius: 10px;
+}
+
+.site-header__logo:focus-visible {
+  outline: 2px solid var(--on-band);
+  outline-offset: 2px;
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Search */
+
+.search-bar {
+  position: relative;
+  max-width: 640px;
+  width: 100%;
+  justify-self: center;
+}
+
+.search-bar__icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--text);
+  pointer-events: none;
+}
+
+.search-bar__input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px 0 44px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text-h);
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.search-bar__input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--on-band-border);
+}
+
+/* Country and currency */
+
+.locale-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 72px;
+  height: 40px;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--on-band);
+  white-space: nowrap;
+}
+
+.locale-indicator__flag {
+  width: 24px;
+  height: 18px;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--on-band-border);
+}
+
+.locale-indicator__code {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Buttons */
+
+.header-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--on-band-border);
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--on-band);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.header-button:hover {
+  background: var(--on-band-hover);
+}
+
+.header-button:focus-visible {
+  outline: 2px solid var(--on-band);
+  outline-offset: 2px;
+}
+
+.header-button--icon {
+  width: 40px;
+  padding: 0;
+}
+
+.header-button--primary {
+  border-color: var(--on-band);
+  color: var(--band-1);
+  background: var(--on-band);
+}
+
+.header-button--primary:hover {
+  background: var(--violet-50);
+}
+
+/* Small screens: search moves to its own row. */
+@media (max-width: 768px) {
+  .site-header__top {
+    grid-template-columns: auto 1fr;
+    gap: 12px 16px;
+    padding: 12px var(--page-inline);
+  }
+
+  .site-header__actions {
+    justify-self: end;
+    gap: 8px;
+  }
+
+  .search-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+  }
+
+  .header-button {
+    padding: 0 12px;
+  }
+}
+
+/* Second part: category links */
+
+.category-nav__list {
+  display: flex;
+  gap: 8px;
+  margin: 0 -14px;
+  padding: 8px 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.category-nav__list::-webkit-scrollbar {
+  display: none;
+}
+
+.category-nav__link {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--on-band);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.category-nav__link:hover {
+  background: var(--on-band-hover);
+}
+
+.category-nav__link[aria-current='location'],
+.category-nav__link[aria-current='page'] {
+  color: var(--band-2);
+  background: var(--on-band);
+}
+
+.category-nav__link:focus-visible {
+  outline: 2px solid var(--on-band);
+  outline-offset: 2px;
+}
+
+/* Very small phones: keep only the flag and tighten the buttons. */
+@media (max-width: 480px) {
+  .locale-indicator {
+    min-width: 0;
+  }
+
+  .locale-indicator > span:not(.locale-indicator__code) {
+    display: none;
+  }
+
+  .header-button {
+    padding: 0 10px;
+  }
+}

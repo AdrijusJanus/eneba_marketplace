@@ -1,0 +1,114 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Genre;
+use App\Models\Product;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ProductIndexTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function product(array $attributes): Product
+    {
+        return Product::factory()->create($attributes + ['slug' => $attributes['title']]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function titles(string $query = ''): array
+    {
+        return $this->getJson('/api/products'.$query)->assertOk()->json('data.*.title');
+    }
+
+    public function test_lists_active_products_paginated(): void
+    {
+        Product::factory()->count(5)->create();
+        Product::factory()->inactive()->create();
+
+        $this->getJson('/api/products?per_page=2')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.total', 5)
+            ->assertJsonPath('meta.last_page', 3);
+    }
+
+    public function test_searches_by_name(): void
+    {
+        $this->product(['title' => 'Space Raiders']);
+        $this->product(['title' => 'Farm Life']);
+
+        $this->assertSame(['Space Raiders'], $this->titles('?q=raid'));
+    }
+
+    public function test_search_treats_wildcards_literally(): void
+    {
+        $this->product(['title' => '100% Orange']);
+        $this->product(['title' => 'Plain Title']);
+
+        $this->assertSame(['100% Orange'], $this->titles('?q=%25'));
+    }
+
+    public function test_filters_by_platform_region_and_price(): void
+    {
+        $this->product(['title' => 'A', 'platform' => 'Steam', 'region' => 'Europe', 'price' => 10]);
+        $this->product(['title' => 'B', 'platform' => 'Steam', 'region' => 'Global', 'price' => 10]);
+        $this->product(['title' => 'C', 'platform' => 'Xbox', 'region' => 'Europe', 'price' => 10]);
+        $this->product(['title' => 'D', 'platform' => 'Steam', 'region' => 'Europe', 'price' => 99]);
+
+        $titles = $this->titles('?platforms[]=Steam&regions[]=Europe&price_min=5&price_max=20');
+
+        $this->assertSame(['A'], $titles);
+    }
+
+    public function test_filters_by_genre(): void
+    {
+        $rpg = Genre::factory()->create(['name' => 'RPG', 'slug' => 'rpg']);
+        $racing = Genre::factory()->create(['name' => 'Racing', 'slug' => 'racing']);
+        $this->product(['title' => 'Quest'])->genres()->attach($rpg);
+        $this->product(['title' => 'Speed'])->genres()->attach($racing);
+        $this->product(['title' => 'Both'])->genres()->attach([$rpg->id, $racing->id]);
+
+        $this->assertEqualsCanonicalizing(['Quest', 'Both'], $this->titles('?genres[]=rpg'));
+    }
+
+    public function test_sorts_by_name_and_release_date(): void
+    {
+        $this->product(['title' => 'Beta', 'release_date' => '2022-01-01']);
+        $this->product(['title' => 'Alpha', 'release_date' => '2024-01-01']);
+        $this->product(['title' => 'Gamma', 'release_date' => '2020-01-01']);
+        $this->product(['title' => 'Undated', 'release_date' => null]);
+
+        $this->assertSame(['Alpha', 'Beta', 'Gamma', 'Undated'], $this->titles('?sort=name_asc'));
+        $this->assertSame(['Undated', 'Gamma', 'Beta', 'Alpha'], $this->titles('?sort=name_desc'));
+        $this->assertSame(['Alpha', 'Beta', 'Gamma', 'Undated'], $this->titles('?sort=newest'));
+        $this->assertSame(['Gamma', 'Beta', 'Alpha', 'Undated'], $this->titles('?sort=oldest'));
+    }
+
+    public function test_rejects_invalid_parameters(): void
+    {
+        $this->getJson('/api/products?sort=random&price_min=50&price_max=10&per_page=500')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['sort', 'price_max', 'per_page']);
+    }
+
+    public function test_filter_options_list_values_with_counts(): void
+    {
+        $rpg = Genre::factory()->create(['name' => 'RPG', 'slug' => 'rpg']);
+        Genre::factory()->create(['name' => 'Unused', 'slug' => 'unused']);
+        $this->product(['title' => 'A', 'platform' => 'Steam', 'region' => 'Europe', 'price' => 5])->genres()->attach($rpg);
+        $this->product(['title' => 'B', 'platform' => 'Steam', 'region' => 'Global', 'price' => 30]);
+        $this->product(['title' => 'C', 'platform' => 'Xbox', 'region' => 'Global', 'price' => 12]);
+
+        $this->getJson('/api/products/filters')
+            ->assertOk()
+            ->assertJsonPath('platforms', [['value' => 'Steam', 'count' => 2], ['value' => 'Xbox', 'count' => 1]])
+            ->assertJsonPath('regions', [['value' => 'Europe', 'count' => 1], ['value' => 'Global', 'count' => 2]])
+            ->assertJsonPath('genres', [['value' => 'rpg', 'label' => 'RPG', 'count' => 1]])
+            ->assertJsonPath('price.min', 5)
+            ->assertJsonPath('price.max', 30);
+    }
+}

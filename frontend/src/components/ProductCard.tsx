@@ -1,4 +1,5 @@
 import type { Money, Product } from '../types/homepage'
+import './ProductCard.css'
 
 function formatMoney({ amount, currency }: Money): string {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount)
@@ -39,7 +40,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
           {product.rating !== null && (
             <span className="product-card__rating" title="Rating">
-              ★ {product.rating.toFixed(1)}
+               {product.rating.toFixed(1)}
             </span>
           )}
         </div>

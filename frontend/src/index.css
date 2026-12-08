@@ -1,15 +1,35 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
+  /* Text */
+  --text: #5f5873;
+  --text-h: #1f1636;
+
+  /* Surfaces */
   --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
+  --border: #d8c8f6;
+
+  /* Violet scale: 50 is the lightest, 200 the darkest background tint. */
+  --violet-50: #ebe1ff;
+  --violet-200: #c4a8fa;
+  --violet-900: #2e1065;
+
+  /* Page bands alternate between these two, starting with the header. */
+  --band-1: rgb(70, 24, 171);
+  --band-2: rgb(52, 18, 129);
+  --on-band: #fff;
+  --on-band-muted: rgba(255, 255, 255, 0.75);
+  --on-band-hover: rgba(255, 255, 255, 0.14);
+  --on-band-border: rgba(255, 255, 255, 0.3);
+  --accent: #7c3aed;
+  --accent-bg: rgba(124, 58, 237, 0.12);
+  --accent-border: rgba(124, 58, 237, 0.5);
+
   --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+    rgba(91, 58, 170, 0.12) 0 10px 15px -3px, rgba(91, 58, 170, 0.06) 0 4px 6px -2px;
+
+  /* Layout: content is centred at --page-max; backgrounds can span the full width. */
+  --page-max: 1600px;
+  --page-gutter: 32px;
+  --page-inline: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -17,7 +37,7 @@
 
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
-  color-scheme: light dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -28,34 +48,15 @@
   @media (max-width: 1024px) {
     font-size: 16px;
   }
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  @media (max-width: 768px) {
+    --page-gutter: 16px;
   }
 }
 
 #root {
-  width: 1200px;
-  max-width: 100%;
-  margin: 0 auto;
+  width: 100%;
   text-align: left;
-  border-inline: 1px solid var(--border);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -95,17 +96,13 @@ p {
   margin: 0;
 }
 
-code,
-.counter {
+code {
   font-family: var(--mono);
   display: inline-flex;
   border-radius: 4px;
   color: var(--text-h);
-}
-
-code {
   font-size: 15px;
   line-height: 135%;
   padding: 4px 8px;
-  background: var(--code-bg);
+  background: var(--violet-50);
 }

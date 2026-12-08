@@ -9,17 +9,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Currency
-    |--------------------------------------------------------------------------
-    |
-    | ISO 4217 code sent with every price so the frontend can format it.
-    |
-    */
-
-    'currency' => env('MARKETPLACE_CURRENCY', 'EUR'),
-
-    /*
-    |--------------------------------------------------------------------------
     | Homepage blocks
     |--------------------------------------------------------------------------
     |
@@ -34,25 +23,25 @@ return [
             'service' => BestSellersBlock::class,
             'title' => 'Best sellers',
             'subtitle' => 'What other players are buying right now',
-            'limit' => 8,
+            'limit' => 12,
         ],
         'best-deals' => [
             'service' => BestDealsBlock::class,
             'title' => 'Best deals',
             'subtitle' => 'The biggest discounts on the marketplace',
-            'limit' => 8,
+            'limit' => 12,
         ],
         'new-releases' => [
             'service' => NewReleasesBlock::class,
             'title' => 'New releases',
             'subtitle' => 'Recently released games',
-            'limit' => 8,
+            'limit' => 12,
         ],
         'top-rated' => [
             'service' => TopRatedBlock::class,
             'title' => 'Top rated',
             'subtitle' => 'Highest rated by buyers',
-            'limit' => 8,
+            'limit' => 12,
         ],
     ],
 

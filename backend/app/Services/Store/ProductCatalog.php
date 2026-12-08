@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Services\Store;
+
+use App\Models\Genre;
+use App\Models\Product;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Lists the marketplace's products for the store page.
+ */
+class ProductCatalog
+{
+    /**
+     * @param  array{q?: ?string, platforms?: ?array<int, string>, regions?: ?array<int, string>, genres?: ?array<int, string>, price_min?: mixed, price_max?: mixed}  $filters
+     * @return LengthAwarePaginator<int, Product>
+     */
+    public function search(array $filters, ProductSort $sort, int $perPage): LengthAwarePaginator
+    {
+        $query = Product::query()->active();
+
+        if (filled($filters['q'] ?? null)) {
+            $term = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($filters['q']));
+            $query->where('title', 'like', "%{$term}%");
+        }
+
+        if (! empty($filters['platforms'])) {
+            $query->whereIn('platform', $filters['platforms']);
+        }
+
+        if (! empty($filters['regions'])) {
+            $query->whereIn('region', $filters['regions']);
+        }
+
+        if (! empty($filters['genres'])) {
+            $query->whereHas('genres', fn (Builder $genres) => $genres->whereIn('slug', $filters['genres']));
+        }
+
+        if (is_numeric($filters['price_min'] ?? null)) {
+            $query->where('price', '>=', $filters['price_min']);
+        }
+
+        if (is_numeric($filters['price_max'] ?? null)) {
+            $query->where('price', '<=', $filters['price_max']);
+        }
+
+        $this->applySort($query, $sort);
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+    /**
+     * The options the store's filter sidebar offers, with product counts.
+     *
+     * @return array{platforms: list<array{value: string, count: int}>, regions: list<array{value: string, count: int}>, genres: list<array{value: string, label: string, count: int}>, price: array{min: float, max: float, currency: string}}
+     */
+    public function filterOptions(): array
+    {
+        $facet = fn (string $column) => Product::query()->active()
+            ->selectRaw("{$column} as value, count(*) as count")
+            ->groupBy($column)
+            ->orderBy($column)
+            ->get()
+            ->map(fn ($row) => ['value' => $row->value, 'count' => (int) $row->count])
+            ->all();
+
+        $genres = Genre::query()
+            ->withCount(['products' => fn (Builder $products) => $products->where('is_active', true)])
+            ->orderBy('name')
+            ->get()
+            ->filter(fn (Genre $genre) => $genre->products_count > 0)
+            ->map(fn (Genre $genre) => [
+                'value' => $genre->slug,
+                'label' => $genre->name,
+                'count' => $genre->products_count,
+            ])
+            ->values()
+            ->all();
+
+        $prices = Product::query()->active()->selectRaw('min(price) as min, max(price) as max')->first();
+
+        return [
+            'platforms' => $facet('platform'),
+            'regions' => $facet('region'),
+            'genres' => $genres,
+            'price' => [
+                'min' => (float) ($prices->min ?? 0),
+                'max' => (float) ($prices->max ?? 0),
+                'currency' => config('marketplace.currency'),
+            ],
+        ];
+    }
+
+    private function applySort(Builder $query, ProductSort $sort): void
+    {
+        match ($sort) {
+            ProductSort::NameAsc => $query->orderBy('title'),
+            ProductSort::NameDesc => $query->orderByDesc('title'),
+            // Products without a release date go last in both directions.
+            ProductSort::Newest => $query->orderByRaw('release_date IS NULL')->orderByDesc('release_date'),
+            ProductSort::Oldest => $query->orderByRaw('release_date IS NULL')->orderBy('release_date'),
+        };
+
+        // Stable order when values tie, so pages never repeat or skip products.
+        $query->orderBy('id');
+    }
+}

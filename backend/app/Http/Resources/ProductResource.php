@@ -13,7 +13,7 @@ class ProductResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $currency = config('homepage.currency');
+        $currency = config('marketplace.currency');
 
         return [
             'id' => $this->id,

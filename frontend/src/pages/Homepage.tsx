@@ -1,62 +1,56 @@
-import { useEffect, useState } from 'react'
-import { ProductCard } from '../components/ProductCard'
-import { getHomepage } from '../services/homepage'
-import type { HomepageBlock } from '../types/homepage'
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { ProductCarousel } from '../components/ProductCarousel'
+import { useHomepage } from '../hooks/useHomepage'
+import { sectionId } from '../services/homepage'
 import './Homepage.css'
 
-type HomepageState =
-  | { state: 'loading' }
-  | { state: 'ready'; blocks: HomepageBlock[] }
-  | { state: 'error'; message: string }
-
 export default function Homepage() {
-  const [page, setPage] = useState<HomepageState>({ state: 'loading' })
+  const page = useHomepage()
+  const location = useLocation()
 
+  // Scroll to the section named in the URL hash (e.g. /#best-deals) once the
+  // sections exist. location.key changes on every click, so clicking the same
+  // category link again scrolls back to it.
   useEffect(() => {
-    const controller = new AbortController()
+    if (page.state !== 'ready' || location.hash === '') return
 
-    getHomepage(controller.signal)
-      .then((data) => setPage({ state: 'ready', blocks: data.blocks }))
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return
-        const message = error instanceof Error ? error.message : 'Unknown error'
-        setPage({ state: 'error', message })
-      })
-
-    return () => controller.abort()
-  }, [])
-
-  if (page.state === 'loading') {
-    return <p className="homepage__notice">Loading…</p>
-  }
-
-  if (page.state === 'error') {
-    return (
-      <p className="homepage__notice homepage__notice--error" role="alert">
-        Could not load the homepage ({page.message}).
-      </p>
-    )
-  }
-
-  if (page.blocks.length === 0) {
-    return <p className="homepage__notice">Nothing to show yet.</p>
-  }
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [page.state, location.hash, location.key])
 
   return (
     <main className="homepage">
-      {page.blocks.map((block) => (
-        <section key={block.key} className="homepage-block" aria-labelledby={`block-${block.key}`}>
-          <header className="homepage-block__header">
-            <h2 id={`block-${block.key}`}>{block.title}</h2>
-            {block.subtitle && <p>{block.subtitle}</p>}
-          </header>
-          <div className="homepage-block__grid">
-            {block.items.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </section>
-      ))}
+      {/* Reserved space for the top banner. */}
+      <div className="homepage__banner" aria-hidden="true" />
+
+      {page.state === 'loading' && <p className="homepage__notice">Loading…</p>}
+
+      {page.state === 'error' && (
+        <p className="homepage__notice homepage__notice--error" role="alert">
+          Could not load the homepage ({page.message}).
+        </p>
+      )}
+
+      {page.state === 'ready' && page.blocks.length === 0 && (
+        <p className="homepage__notice">Nothing to show yet.</p>
+      )}
+
+      {page.state === 'ready' &&
+        page.blocks.map((block) => (
+          <section
+            key={block.key}
+            id={sectionId(block.key)}
+            className="homepage-block"
+            aria-labelledby={`block-${block.key}`}
+          >
+            <header className="homepage-block__header">
+              <h2 id={`block-${block.key}`}>{block.title}</h2>
+              {block.subtitle && <p>{block.subtitle}</p>}
+            </header>
+            <ProductCarousel products={block.items} label={block.title} />
+          </section>
+        ))}
     </main>
   )
 }
