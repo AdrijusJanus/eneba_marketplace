@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
@@ -57,6 +58,18 @@ class Product extends Model
     public function offers(): HasMany
     {
         return $this->hasMany(Offer::class);
+    }
+
+    /**
+     * The cheapest offer that can be bought now (ties go to the oldest offer).
+     * This is the one a product card adds to the cart.
+     */
+    public function cheapestOffer(): HasOne
+    {
+        return $this->hasOne(Offer::class)->ofMany(
+            ['price' => 'min', 'id' => 'min'],
+            fn (Builder $query) => $query->available(),
+        );
     }
 
     /**

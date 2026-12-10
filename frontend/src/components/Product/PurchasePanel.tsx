@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCart } from '../../hooks/useCart'
+import { ValidationError } from '../../services/http'
 import type { Money } from '../../types/homepage'
 import type { Offer } from '../../types/product'
 import { formatMoney } from '../../utils/money'
@@ -9,8 +12,13 @@ interface PurchasePanelProps {
   originalPrice: Money | null
 }
 
+type Status = { kind: 'added' } | { kind: 'error'; message: string } | null
+
 export function PurchasePanel({ offer, isBestOffer, originalPrice }: PurchasePanelProps) {
-  const [notice, setNotice] = useState<string | null>(null)
+  const { addItem } = useCart()
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState<Status>(null)
 
   if (offer === null) {
     return (
@@ -25,8 +33,25 @@ export function PurchasePanel({ offer, isBestOffer, originalPrice }: PurchasePan
       ? Math.round((1 - offer.price.amount / originalPrice.amount) * 100)
       : null
 
-  // Cart and checkout are not built yet.
-  const comingSoon = () => setNotice('Cart and checkout are coming soon.')
+  /** Add the selected offer; then either stay here or go to the cart. */
+  const add = async (goToCart: boolean) => {
+    setBusy(true)
+    setStatus(null)
+    try {
+      await addItem(offer.id)
+      if (goToCart) {
+        navigate('/cart')
+        return
+      }
+      setStatus({ kind: 'added' })
+    } catch (error) {
+      setStatus({
+        kind: 'error',
+        message: error instanceof ValidationError ? error.firstMessage() : 'Could not add to cart. Please try again.',
+      })
+    }
+    setBusy(false)
+  }
 
   return (
     <div className="purchase-panel">
@@ -49,17 +74,27 @@ export function PurchasePanel({ offer, isBestOffer, originalPrice }: PurchasePan
       <p className="purchase-panel__stock">{offer.stock} in stock</p>
 
       <div className="purchase-panel__actions">
-        <button type="button" className="purchase-panel__button purchase-panel__button--primary" onClick={comingSoon}>
+        <button
+          type="button"
+          className="purchase-panel__button purchase-panel__button--primary"
+          disabled={busy}
+          onClick={() => void add(true)}
+        >
           Buy now
         </button>
-        <button type="button" className="purchase-panel__button" onClick={comingSoon}>
-          Add to cart
+        <button type="button" className="purchase-panel__button" disabled={busy} onClick={() => void add(false)}>
+          {busy ? 'Adding…' : 'Add to cart'}
         </button>
       </div>
 
-      {notice && (
+      {status?.kind === 'added' && (
         <p className="purchase-panel__notice" role="status">
-          {notice}
+          Added to your cart. <Link to="/cart">View cart</Link>
+        </p>
+      )}
+      {status?.kind === 'error' && (
+        <p className="purchase-panel__notice purchase-panel__notice--error" role="alert">
+          {status.message}
         </p>
       )}
     </div>

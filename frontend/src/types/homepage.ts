@@ -16,6 +16,8 @@ export interface Product {
   rating: number | null
   sales_count: number
   release_date: string | null
+  /** The cheapest offer in stock, which the card's "Add to cart" buys; null when sold out. */
+  offer_id: number | null
 }
 
 export interface HomepageBlock {

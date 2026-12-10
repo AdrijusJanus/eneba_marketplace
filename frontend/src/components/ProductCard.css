@@ -1,10 +1,14 @@
 .product-card {
+  /* Height of the "Add to cart" row that slides out on hover. */
+  --card-action-height: 48px;
+
+  position: relative;
   display: flex;
   flex-direction: column;
   text-decoration: none;
   color: var(--on-band-muted);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
+  border: 1px solid rgba(0, 251, 255, 0.73);
+  
   overflow: hidden;
   background: var(--violet-900);
   transition: box-shadow 0.2s, transform 0.2s;
@@ -94,4 +98,155 @@
 .product-card:focus-visible {
   outline: 2px solid var(--on-band);
   outline-offset: 3px;
+}
+
+/* The title link stretches over the whole card, so clicking anywhere opens the product. */
+.product-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.product-card:has(.product-card__link:focus-visible) {
+  outline: 2px solid var(--on-band);
+  outline-offset: 3px;
+}
+
+.product-card__link:focus-visible {
+  outline: none;
+}
+
+/*
+ * "Add to cart" slides out under the price. The body grows by the button's
+ * height while the image gives up the same amount underneath it, so the card
+ * keeps its size and the cards around it never move.
+ */
+.product-card__media,
+.product-card__action {
+  transition-duration: 0.25s;
+  transition-timing-function: ease-out;
+}
+
+/* The image sits below the body (but above the card's background), so the body slides over it.
+   The body stays unpositioned so the stretched link still measures the whole card. */
+.product-card {
+  isolation: isolate;
+}
+
+.product-card__media {
+  z-index: -1;
+  transition-property: margin-bottom;
+}
+
+.product-card__body {
+  background: var(--violet-900);
+}
+
+.product-card__action {
+  height: 0;
+  overflow: hidden;
+  transition-property: height;
+}
+
+.product-card__add {
+  /* Above the stretched link, so it gets the click. */
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 40px;
+  margin-top: 8px;
+  border: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--band-1);
+  background: #c6bc03;
+  cursor: pointer;
+  transform: translateY(-12px);
+  opacity: 0;
+  transition:
+    /* transform 0.25s ease-out, */
+    opacity 0.2s ease-out,
+    background 0.15s;
+}
+
+.product-card__add:hover:not(:disabled) {
+  background: var(--violet-50);
+}
+
+.product-card__add:disabled {
+  cursor: not-allowed;
+}
+
+.product-card[data-state='added'] .product-card__add {
+  color: #14532d;
+  background: #86efac;
+}
+
+.product-card[data-state='error'] .product-card__add {
+  color: #7f1d1d;
+  background: #fecaca;
+}
+
+.product-card__add:focus-visible {
+  outline: 2px solid var(--violet-200);
+  outline-offset: 2px;
+}
+
+/* Shown while hovered, while focused from the keyboard, and while an add is in progress or just finished. */
+.product-card:hover .product-card__media,
+.product-card:focus-within .product-card__media,
+.product-card:not([data-state='idle']) .product-card__media {
+  margin-bottom: calc(-1 * var(--card-action-height));
+}
+
+.product-card:hover .product-card__action,
+.product-card:focus-within .product-card__action,
+.product-card:not([data-state='idle']) .product-card__action {
+  height: var(--card-action-height);
+}
+
+.product-card:hover .product-card__add,
+.product-card:focus-within .product-card__add,
+.product-card:not([data-state='idle']) .product-card__add {
+  transform: none;
+  opacity: 1;
+}
+
+/* Touch screens cannot hover: always show the button there. */
+@media (hover: none) {
+  .product-card .product-card__action {
+    height: var(--card-action-height);
+  }
+
+  .product-card .product-card__add {
+    transform: none;
+    opacity: 1;
+  }
+
+  .product-card .product-card__media {
+    margin-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card__media,
+  .product-card__action,
+  .product-card__add {
+    transition: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

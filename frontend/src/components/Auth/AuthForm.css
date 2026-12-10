@@ -44,22 +44,34 @@
 .auth-field__input {
   height: 46px;
   padding: 0 14px;
-  border: 2px solid transparent;
-  border-radius: 10px;
+  border: 1px solid var(--field-border);
+  border-radius: 0;
   font: inherit;
   font-size: 16px;
-  color: var(--text-h);
-  background: #fff;
+  color: var(--field-text);
+  background: var(--field-bg);
   box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.auth-field__input::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+.auth-field__input:hover {
+  border-color: var(--field-border-hover);
 }
 
 .auth-field__input:focus {
   outline: none;
-  border-color: var(--violet-200);
+  border-color: var(--field-border-focus);
+  box-shadow: 0 0 0 1px var(--field-border-focus);
 }
 
 .auth-field__input[aria-invalid='true'] {
   border-color: #f87171;
+  box-shadow: 0 0 0 1px #f87171;
 }
 
 .auth-field__error {

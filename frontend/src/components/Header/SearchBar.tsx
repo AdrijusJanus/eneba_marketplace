@@ -23,7 +23,7 @@ function SearchForm({ initialQuery, onSearch }: SearchFormProps) {
       <input
         type="search"
         className="search-bar__input"
-        placeholder="Search for games, gift cards and more"
+        placeholder="Search games, e.g. Cyberpunk 2077"
         aria-label="Search products by name"
         value={query}
         onChange={(event) => setQuery(event.target.value)}

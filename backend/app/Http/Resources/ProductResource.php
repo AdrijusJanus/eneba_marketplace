@@ -34,6 +34,8 @@ class ProductResource extends JsonResource
             'rating' => $this->rating === null ? null : (float) $this->rating,
             'sales_count' => $this->sales_count,
             'release_date' => $this->release_date?->toDateString(),
+            // The offer a card's "Add to cart" buys; null when nobody has it in stock.
+            'offer_id' => $this->cheapestOffer?->id,
         ];
     }
 }

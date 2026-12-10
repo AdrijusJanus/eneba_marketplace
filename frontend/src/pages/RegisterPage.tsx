@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AuthFormShell, TextField } from '../components/Auth/AuthForm'
 import { useAuth } from '../hooks/useAuth'
 import { ValidationError } from '../services/auth'
@@ -21,6 +21,9 @@ function validatePassword(password: string): string | undefined {
 export default function RegisterPage() {
   const { user, register } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Send the user back to the page they came from (e.g. checkout), if any.
+  const from = (location.state as { from?: string } | null)?.from ?? '/'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
@@ -29,7 +32,7 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false)
 
   if (user && !submitting) {
-    return <Navigate to="/" replace />
+    return <Navigate to={from} replace />
   }
 
   const submit = async () => {
@@ -50,7 +53,7 @@ export default function RegisterPage() {
     setSubmitting(true)
     try {
       await register({ email: email.trim(), password, password_confirmation: passwordConfirmation })
-      navigate('/', { replace: true })
+      navigate(from, { replace: true })
     } catch (error) {
       if (error instanceof ValidationError) {
         setErrors({ email: error.errors.email?.[0], password: error.errors.password?.[0] })
@@ -66,7 +69,7 @@ export default function RegisterPage() {
       title="Create an account"
       subtitle={
         <>
-          Already have one? <Link to="/login">Log in</Link>
+          Already have one? <Link to="/login" state={location.state}>Log in</Link>
         </>
       }
       formError={formError}
@@ -78,6 +81,7 @@ export default function RegisterPage() {
         label="Email"
         type="email"
         autoComplete="email"
+        placeholder="you@example.com"
         value={email}
         error={errors.email}
         onChange={(event) => setEmail(event.target.value)}
@@ -86,6 +90,7 @@ export default function RegisterPage() {
         label="Password"
         type="password"
         autoComplete="new-password"
+        placeholder="At least 8 characters, letters and numbers"
         value={password}
         error={errors.password}
         onChange={(event) => setPassword(event.target.value)}
@@ -94,6 +99,7 @@ export default function RegisterPage() {
         label="Confirm password"
         type="password"
         autoComplete="new-password"
+        placeholder="Type the same password again"
         value={passwordConfirmation}
         error={errors.passwordConfirmation}
         onChange={(event) => setPasswordConfirmation(event.target.value)}

@@ -40,7 +40,8 @@ class ProductCatalog
 
         $this->applySort($query, $sort, $ranking);
 
-        return $query->paginate($perPage)->withQueryString();
+        // Cards carry the cheapest offer so "Add to cart" works straight from them.
+        return $query->with('cheapestOffer')->paginate($perPage)->withQueryString();
     }
 
     /**

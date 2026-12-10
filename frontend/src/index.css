@@ -31,6 +31,14 @@
   --page-gutter: 32px;
   --page-inline: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
 
+  /* Form fields: square corners, a see-through fill close to the page colour, a clear border. */
+  --field-bg: rgba(255, 255, 255, 0.06);
+  --field-border: rgba(255, 255, 255, 0.55);
+  --field-border-hover: rgba(255, 255, 255, 0.8);
+  --field-border-focus: #fff;
+  --field-text: #fff;
+  --field-placeholder: rgba(255, 255, 255, 0.5);
+
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;

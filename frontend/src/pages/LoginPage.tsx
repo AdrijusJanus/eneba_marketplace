@@ -56,7 +56,7 @@ export default function LoginPage() {
       title="Log in"
       subtitle={
         <>
-          New here? <Link to="/register">Create an account</Link>
+          New here? <Link to="/register" state={location.state}>Create an account</Link>
         </>
       }
       formError={formError}
@@ -68,6 +68,7 @@ export default function LoginPage() {
         label="Email"
         type="email"
         autoComplete="email"
+        placeholder="you@example.com"
         value={email}
         error={errors.email}
         onChange={(event) => setEmail(event.target.value)}
@@ -76,6 +77,7 @@ export default function LoginPage() {
         label="Password"
         type="password"
         autoComplete="current-password"
+        placeholder="Your password"
         value={password}
         error={errors.password}
         onChange={(event) => setPassword(event.target.value)}

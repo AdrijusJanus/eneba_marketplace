@@ -194,12 +194,29 @@
 .offers__sort select {
   height: 34px;
   padding: 0 10px;
-  border: 0;
-  border-radius: 17px;
+  border: 1px solid var(--field-border);
+  border-radius: 0;
   font: inherit;
-  color: var(--text-h);
-  background: #fff;
+  color: var(--field-text);
+  background: var(--field-bg);
+  box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
   cursor: pointer;
+}
+
+.offers__sort select::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+.offers__sort select:hover {
+  border-color: var(--field-border-hover);
+}
+
+.offers__sort select:focus {
+  outline: none;
+  border-color: var(--field-border-focus);
+  box-shadow: 0 0 0 1px var(--field-border-focus);
 }
 
 .offers__table {
@@ -450,4 +467,13 @@
   .offers__seller {
     grid-column: 1 / -1;
   }
+}
+
+.purchase-panel__notice--error {
+  color: #fecaca;
+}
+
+.purchase-panel__button:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }

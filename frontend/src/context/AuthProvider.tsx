@@ -55,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthContextValue>(
     () => ({
+      token,
       user: token === null ? null : user,
       checking: token !== null && checkedToken !== token,
       login,

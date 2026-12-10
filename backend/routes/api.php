@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\FooterController;
 use App\Http\Controllers\Api\HomepageController;
 use App\Http\Controllers\Api\LocaleController;
@@ -32,4 +34,21 @@ Route::prefix('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/user', [AuthController::class, 'me']);
     });
+});
+
+// The shopping cart: a logged-in user's, or a guest's (X-Cart-Token header).
+// No login needed; logging in merges the guest cart into the account's.
+Route::middleware('throttle:120,1')->prefix('cart')->group(function () {
+    Route::get('/', [CartController::class, 'show']);
+    Route::post('/items', [CartController::class, 'addItem']);
+    Route::patch('/items/{item}', [CartController::class, 'updateItem'])->whereNumber('item');
+    Route::delete('/items/{item}', [CartController::class, 'removeItem'])->whereNumber('item');
+    Route::post('/discount', [CartController::class, 'applyDiscount']);
+    Route::delete('/discount', [CartController::class, 'removeDiscount']);
+});
+
+// Checkout: pay for the cart (payment is simulated).
+Route::middleware('auth:sanctum')->prefix('checkout')->group(function () {
+    Route::get('/payment-methods', [CheckoutController::class, 'paymentMethods']);
+    Route::post('/', [CheckoutController::class, 'store'])->middleware('throttle:10,1');
 });

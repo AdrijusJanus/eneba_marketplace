@@ -63,7 +63,8 @@ class HomepageService
             'key' => $key,
             'title' => $definition['title'],
             'subtitle' => $definition['subtitle'] ?? null,
-            'items' => ProductResource::collection($items)->resolve(),
+            // Cards carry the cheapest offer so "Add to cart" works straight from them.
+            'items' => ProductResource::collection($items->loadMissing('cheapestOffer'))->resolve(),
         ];
     }
 

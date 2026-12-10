@@ -58,13 +58,36 @@
 .store__filters-toggle {
   height: 40px;
   padding: 0 14px;
-  border: 0;
-  border-radius: 20px;
+  border: 1px solid var(--field-border);
+  border-radius: 0;
   font: inherit;
   font-size: 15px;
-  color: var(--text-h);
-  background: #fff;
+  color: var(--field-text);
+  background: var(--field-bg);
+  box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
   cursor: pointer;
+}
+
+.store__sort select::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+.store__sort select:hover {
+  border-color: var(--field-border-hover);
+}
+
+.store__sort select:focus {
+  outline: none;
+  border-color: var(--field-border-focus);
+  box-shadow: 0 0 0 1px var(--field-border-focus);
+}
+
+.store__sort option,
+.offers__sort option {
+  color: #fff;
+  background: var(--violet-900);
 }
 
 .store__filters-toggle {
@@ -214,25 +237,36 @@
   min-width: 0;
   height: 36px;
   padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  border: 1px solid var(--field-border);
+  border-radius: 0;
   font: inherit;
   font-size: 15px;
-  color: var(--text-h);
-  background: #fff;
+  color: var(--field-text);
+  background: var(--field-bg);
   box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.price-filter__input::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+.price-filter__input:hover {
+  border-color: var(--field-border-hover);
 }
 
 .price-filter__input:focus {
   outline: none;
-  box-shadow: 0 0 0 3px var(--on-band-border);
+  border-color: var(--field-border-focus);
+  box-shadow: 0 0 0 1px var(--field-border-focus);
 }
 
 .price-filter__apply {
   height: 36px;
   padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   font: inherit;
   font-size: 14px;
   font-weight: 600;

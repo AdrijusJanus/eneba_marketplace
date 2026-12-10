@@ -146,4 +146,20 @@ class ProductIndexTest extends TestCase
             ->assertJsonPath('price.min', 5)
             ->assertJsonPath('price.max', 30);
     }
+
+    public function test_cards_carry_the_cheapest_offer_in_stock(): void
+    {
+        $product = $this->product(['title' => 'Stocked']);
+        \App\Models\Offer::factory()->for($product)->create(['price' => 5, 'stock' => 0]);
+        $cheapest = \App\Models\Offer::factory()->for($product)->create(['price' => 8, 'stock' => 3]);
+        \App\Models\Offer::factory()->for($product)->create(['price' => 12, 'stock' => 3]);
+        $this->product(['title' => 'Sold out']);
+
+        $this->getJson('/api/products?sort=name_desc')
+            ->assertOk()
+            ->assertJsonPath('data.0.offer_id', $cheapest->id)
+            ->assertJsonPath('data.1.offer_id', null);
+
+        $this->getJson('/api/homepage')->assertOk();
+    }
 }

@@ -72,7 +72,7 @@ function PriceFilter({ min, max, bounds, onApply }: PriceFilterProps) {
           min={0}
           step="0.01"
           className="price-filter__input"
-          placeholder={String(Math.floor(bounds.min))}
+          placeholder={`From ${Math.floor(bounds.min)}`}
           aria-label="Minimum price"
           value={draftMin}
           onChange={(event) => setDraftMin(event.target.value)}
@@ -84,7 +84,7 @@ function PriceFilter({ min, max, bounds, onApply }: PriceFilterProps) {
           min={0}
           step="0.01"
           className="price-filter__input"
-          placeholder={String(Math.ceil(bounds.max))}
+          placeholder={`To ${Math.ceil(bounds.max)}`}
           aria-label="Maximum price"
           value={draftMax}
           onChange={(event) => setDraftMax(event.target.value)}
