@@ -1,0 +1,20 @@
+# Keep local secrets, dependencies and build output out of the image;
+# the Dockerfile installs and builds everything itself.
+.git
+**/.env
+**/.env.*
+!backend/.env.example
+docs
+
+frontend/node_modules
+frontend/dist
+
+backend/vendor
+backend/node_modules
+backend/storage/logs/*
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/bootstrap/cache/*.php
+backend/.phpunit.cache
+backend/.phpunit.result.cache

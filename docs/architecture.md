@@ -24,7 +24,37 @@ npm install
 npm run dev                     # http://localhost:5173
 ```
 
-The frontend reads the API address from `VITE_API_URL` (default `http://127.0.0.1:8000`).
+The frontend calls the API at the relative path `/api`. In development, Vite proxies `/api` to `http://127.0.0.1:8000` (`frontend/vite.config.ts`). In production, Laravel serves the frontend from the same domain. Set `VITE_API_URL` only to use an API on another domain, and include `/api` in it.
+
+## Deployment (Render + Aiven MySQL)
+
+One Docker web service runs both parts, using the root `Dockerfile` and `start.sh`.
+
+- **Build:**
+  1. A Node 22 stage runs `npm ci && npm run build` in `frontend/`.
+  2. The PHP 8.4 stage (with `pdo_mysql`) runs `composer install --no-dev --optimize-autoloader`.
+  3. The build output is copied into `backend/public/`, next to Laravel's `index.php`.
+- **Start** (`start.sh`):
+  1. `config:clear`, then `migrate --force`.
+  2. `db:seed --force`, which only adds missing sample data; the test user is skipped in production.
+  3. PHP's built-in server starts from `backend/public` on `0.0.0.0:$PORT`, using Laravel's router script and 4 workers.
+- **Routing:** real files (`/assets/*`, `/favicon.svg`) are served directly, and `/api/*` goes to the API. Any other URL returns `index.html` (`routes/web.php`), so client-side routes survive a page refresh. Unknown `/api/*` URLs stay JSON 404s.
+- **Environment variables to set on Render:**
+
+  | Variable | Value |
+  |---|---|
+  | `APP_KEY` | output of `php artisan key:generate --show`. Without it, a temporary key is generated on each start |
+  | `APP_URL` | the Render URL |
+  | `DB_CONNECTION` | `mysql` |
+  | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | from Aiven (or `DB_URL` with Aiven's service URI) |
+  | `MYSQL_ATTR_SSL_CA` | optional: path to Aiven's `ca.pem`, e.g. as a Render secret file at `/etc/secrets/ca.pem`. Enables certificate verification |
+
+  The image already defaults `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=stderr`, `SESSION_DRIVER=cookie` and `MAIL_MAILER=log`.
+- **Database SSL** (`config/database.php`):
+  - SSL is on automatically for any host other than localhost/127.0.0.1; `DB_SSL` overrides this.
+  - With `MYSQL_ATTR_SSL_CA` set, the server certificate is verified.
+  - Without it, the system CA bundle is passed only so that the driver requests SSL, and verification is off.
+  - Disabling verification on its own does **not** make PHP request SSL; this was tested against a server without SSL.
 
 ## Backend
 
@@ -141,16 +171,20 @@ Buttons have square corners, except the round cart and profile icons.
 
 **Configuration and environment workarounds**
 - **`APP_KEY` is empty in `backend/.env`.**
-  - The default `ExampleTest` fails because of this.
-  - Encrypted casts cannot be used, so `order_items.keys` is stored as plain JSON.
-  - Run `php artisan key:generate`, then consider encrypting the keys.
+  - Tests use their own key from `phpunit.xml`, so they are not affected.
+  - Encrypted casts have not been used, so `order_items.keys` is stored as plain JSON.
+  - Run `php artisan key:generate` locally and set `APP_KEY` on Render, then consider encrypting the keys.
 - **Email goes to the log.** `MAIL_MAILER=log` writes the order email to `storage/logs/laravel.log`. The email is sent synchronously inside the checkout request, not queued, although `QUEUE_CONNECTION=database` is configured. If sending fails, the error is reported, but the order stays paid and there is no way to resend the keys.
 - **Tests need MySQL.** `phpunit.xml` is set to SQLite in memory, but the local PHP has no SQLite driver. Tests are run against a separate MySQL database instead. Never run them against the real database, because `RefreshDatabase` wipes it:
   ```bash
   DB_CONNECTION=mysql DB_DATABASE=eneba_marketplace_test php artisan test
   ```
-- **Guest-cart pruning needs the Laravel scheduler running** (`php artisan schedule:work` locally, or cron in production). Otherwise abandoned guest carts accumulate.
-- **CORS origins are hardcoded** to the local Vite addresses in `config/cors.php`.
+- **Guest-cart pruning needs the Laravel scheduler running** (`php artisan schedule:work` locally). The Docker container does not run a scheduler, so on Render abandoned guest carts accumulate until one is added, e.g. a Render cron job running `php artisan schedule:run`.
+- **The deployment uses PHP's built-in web server** (`php -S` with 4 workers), as requested for simplicity. It is not a production-grade server; nginx + PHP-FPM, or Octane, would handle more traffic.
+- **Sample data is seeded into production.** `db:seed` runs on every start and fills an empty database with the faker catalogue and discount codes. Faker is therefore a production dependency.
+- **The database certificate is not verified unless `MYSQL_ATTR_SSL_CA` is set.** The connection is encrypted, but not authenticated.
+- **`laravel/framework` has 6 medium-severity security advisories** (`composer audit`); it should be updated before relying on the deployment.
+- **CORS origins are hardcoded** to the local Vite addresses in `config/cors.php`. Production is same-origin, and development goes through the Vite proxy, so CORS currently only matters if `VITE_API_URL` points at another domain.
 - **Laravel Boost is not installed.** `backend/CLAUDE.md` asks for it.
 
 **Security**

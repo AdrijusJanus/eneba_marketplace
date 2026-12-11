@@ -2,7 +2,7 @@ import { API_BASE_URL } from './api'
 import type { FooterResponse } from '../types/footer'
 
 export async function getFooter(signal?: AbortSignal): Promise<FooterResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/footer`, {
+  const response = await fetch(`${API_BASE_URL}/footer`, {
     headers: { Accept: 'application/json' },
     signal,
   })

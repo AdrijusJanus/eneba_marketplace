@@ -11,17 +11,19 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Seed the application's database. Safe to run repeatedly (start.sh runs it
+     * on every deploy): each seeder only adds what is missing.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         $this->call([ProductSeeder::class, GenreSeeder::class, OfferSeeder::class, DiscountCodeSeeder::class]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // A known login (password "password") is handy locally, but must not exist on a public site.
+        if (! app()->isProduction() && ! User::query()->where('email', 'test@example.com')->exists()) {
+            User::factory()->create([
+                'name' => 'Test User',
+                'email' => 'test@example.com',
+            ]);
+        }
     }
 }

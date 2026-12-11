@@ -9,7 +9,7 @@ export class ProductNotFoundError extends Error {
 }
 
 export async function getProduct(id: string, signal?: AbortSignal): Promise<ProductDetails> {
-  const response = await fetch(`${API_BASE_URL}/api/products/${encodeURIComponent(id)}`, {
+  const response = await fetch(`${API_BASE_URL}/products/${encodeURIComponent(id)}`, {
     headers: { Accept: 'application/json' },
     signal,
   })

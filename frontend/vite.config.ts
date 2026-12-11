@@ -8,4 +8,11 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  server: {
+    // The app calls the API at the relative "/api" (as in production, where Laravel
+    // serves both). In development, forward those calls to `php artisan serve`.
+    proxy: {
+      '/api': 'http://127.0.0.1:8000',
+    },
+  },
 })

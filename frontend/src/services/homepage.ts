@@ -2,7 +2,7 @@ import { API_BASE_URL } from './api'
 import type { HomepageResponse } from '../types/homepage'
 
 export async function getHomepage(signal?: AbortSignal): Promise<HomepageResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/homepage`, {
+  const response = await fetch(`${API_BASE_URL}/homepage`, {
     headers: { Accept: 'application/json' },
     signal,
   })

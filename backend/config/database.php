@@ -3,6 +3,22 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+/*
+| MySQL over SSL. Hosted databases such as Aiven only accept encrypted
+| connections, a local server usually does not need one.
+|
+| - MYSQL_ATTR_SSL_CA set (path to the provider's CA file, e.g. Aiven's
+|   ca.pem): encrypt and verify the server certificate.
+| - Otherwise, when DB_SSL is on: encrypt without verifying the certificate,
+|   because there is nothing to verify it against.
+| - DB_SSL defaults to on for any host except localhost / 127.0.0.1.
+*/
+$mysqlSslCa = env('MYSQL_ATTR_SSL_CA') ?: null;
+$mysqlHost = parse_url((string) env('DB_URL'), PHP_URL_HOST) ?: env('DB_HOST', '127.0.0.1');
+$mysqlSsl = $mysqlSslCa !== null
+    || (bool) env('DB_SSL', ! in_array($mysqlHost, ['127.0.0.1', 'localhost', '::1'], true));
+$systemCaBundle = '/etc/ssl/certs/ca-certificates.crt';
+
 return [
 
     /*
@@ -59,9 +75,12 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' => extension_loaded('pdo_mysql') && $mysqlSsl ? array_filter([
+                // A CA option makes the driver request SSL; without the provider's CA the
+                // system bundle is used just for that, as verification is off below.
+                Mysql::ATTR_SSL_CA => $mysqlSslCa ?? (is_file($systemCaBundle) ? $systemCaBundle : null),
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => $mysqlSslCa !== null,
+            ], fn ($value) => $value !== null) : [],
         ],
 
         'mariadb' => [

@@ -2,7 +2,7 @@ import { API_BASE_URL } from './api'
 import type { LocaleResponse } from '../types/locale'
 
 export async function getLocale(signal?: AbortSignal): Promise<LocaleResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/locale`, {
+  const response = await fetch(`${API_BASE_URL}/locale`, {
     headers: { Accept: 'application/json' },
     signal,
   })

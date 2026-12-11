@@ -14,25 +14,25 @@ function cartRequest(path: string, token: string | null, options: { method?: 'GE
 }
 
 export function getCart(token: string | null, signal?: AbortSignal): Promise<Cart> {
-  return cartRequest('/api/cart', token, { signal })
+  return cartRequest('/cart', token, { signal })
 }
 
 export function addCartItem(token: string | null, offerId: number, quantity = 1): Promise<Cart> {
-  return cartRequest('/api/cart/items', token, { method: 'POST', body: { offer_id: offerId, quantity } })
+  return cartRequest('/cart/items', token, { method: 'POST', body: { offer_id: offerId, quantity } })
 }
 
 export function updateCartItem(token: string | null, itemId: number, quantity: number): Promise<Cart> {
-  return cartRequest(`/api/cart/items/${itemId}`, token, { method: 'PATCH', body: { quantity } })
+  return cartRequest(`/cart/items/${itemId}`, token, { method: 'PATCH', body: { quantity } })
 }
 
 export function removeCartItem(token: string | null, itemId: number): Promise<Cart> {
-  return cartRequest(`/api/cart/items/${itemId}`, token, { method: 'DELETE' })
+  return cartRequest(`/cart/items/${itemId}`, token, { method: 'DELETE' })
 }
 
 export function applyDiscountCode(token: string | null, code: string): Promise<Cart> {
-  return cartRequest('/api/cart/discount', token, { method: 'POST', body: { code } })
+  return cartRequest('/cart/discount', token, { method: 'POST', body: { code } })
 }
 
 export function removeDiscountCode(token: string | null): Promise<Cart> {
-  return cartRequest('/api/cart/discount', token, { method: 'DELETE' })
+  return cartRequest('/cart/discount', token, { method: 'DELETE' })
 }

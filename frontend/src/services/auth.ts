@@ -18,17 +18,17 @@ export function storeToken(token: string | null): void {
 }
 
 export function login(input: LoginInput): Promise<AuthResponse> {
-  return apiRequest<AuthResponse>('/api/auth/login', { method: 'POST', body: input })
+  return apiRequest<AuthResponse>('/auth/login', { method: 'POST', body: input })
 }
 
 export function register(input: RegisterInput): Promise<AuthResponse> {
-  return apiRequest<AuthResponse>('/api/auth/register', { method: 'POST', body: input })
+  return apiRequest<AuthResponse>('/auth/register', { method: 'POST', body: input })
 }
 
 export function logout(token: string): Promise<void> {
-  return apiRequest<void>('/api/auth/logout', { method: 'POST', token })
+  return apiRequest<void>('/auth/logout', { method: 'POST', token })
 }
 
 export async function getCurrentUser(token: string, signal?: AbortSignal): Promise<User> {
-  return (await apiRequest<{ data: User }>('/api/auth/user', { token, signal })).data
+  return (await apiRequest<{ data: User }>('/auth/user', { token, signal })).data
 }

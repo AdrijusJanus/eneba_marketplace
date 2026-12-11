@@ -25,3 +25,9 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Frontend build copied into public/ by the Dockerfile (never commit it).
+/public/index.html
+/public/assets
+/public/favicon.svg
+/public/icons.svg

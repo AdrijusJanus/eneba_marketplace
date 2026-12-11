@@ -27,9 +27,9 @@ export function getProducts(query: StoreQuery, signal?: AbortSignal): Promise<Pr
   params.set('sort', query.sort)
   params.set('page', String(query.page))
 
-  return getJson<ProductListResponse>(`/api/products?${params.toString()}`, signal)
+  return getJson<ProductListResponse>(`/products?${params.toString()}`, signal)
 }
 
 export function getStoreFilters(signal?: AbortSignal): Promise<StoreFilterOptions> {
-  return getJson<StoreFilterOptions>('/api/products/filters', signal)
+  return getJson<StoreFilterOptions>('/products/filters', signal)
 }
