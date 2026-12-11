@@ -52,6 +52,39 @@
   font-size: 15px;
 }
 
+/* "Show all" under each section: purple, white border, square. */
+.homepage-block__footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.homepage-block__show-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  height: 46px;
+  padding: 0 28px;
+  border: 2px solid #fff;
+  border-radius: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  background: var(--accent);
+  transition: background 0.15s;
+}
+
+.homepage-block__show-all:hover {
+  background: #5b21b6;
+}
+
+.homepage-block__show-all:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

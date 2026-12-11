@@ -18,6 +18,7 @@ export function getProducts(query: StoreQuery, signal?: AbortSignal): Promise<Pr
   const params = new URLSearchParams()
 
   if (query.q) params.set('q', query.q)
+  if (query.collection) params.set('collection', query.collection)
   query.platforms.forEach((value) => params.append('platforms[]', value))
   query.regions.forEach((value) => params.append('regions[]', value))
   query.genres.forEach((value) => params.append('genres[]', value))

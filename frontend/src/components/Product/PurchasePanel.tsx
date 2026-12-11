@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { useAddedToCart } from '../../hooks/useAddedToCart'
 import { useCart } from '../../hooks/useCart'
 import { ValidationError } from '../../services/http'
 import type { Money } from '../../types/homepage'
@@ -12,10 +13,11 @@ interface PurchasePanelProps {
   originalPrice: Money | null
 }
 
-type Status = { kind: 'added' } | { kind: 'error'; message: string } | null
+type Status = { kind: 'error'; message: string } | null
 
 export function PurchasePanel({ offer, isBestOffer, originalPrice }: PurchasePanelProps) {
   const { addItem } = useCart()
+  const { showAdded } = useAddedToCart()
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<Status>(null)
@@ -43,7 +45,7 @@ export function PurchasePanel({ offer, isBestOffer, originalPrice }: PurchasePan
         navigate('/cart')
         return
       }
-      setStatus({ kind: 'added' })
+      showAdded()
     } catch (error) {
       setStatus({
         kind: 'error',
@@ -87,11 +89,6 @@ export function PurchasePanel({ offer, isBestOffer, originalPrice }: PurchasePan
         </button>
       </div>
 
-      {status?.kind === 'added' && (
-        <p className="purchase-panel__notice" role="status">
-          Added to your cart. <Link to="/cart">View cart</Link>
-        </p>
-      )}
       {status?.kind === 'error' && (
         <p className="purchase-panel__notice purchase-panel__notice--error" role="alert">
           {status.message}

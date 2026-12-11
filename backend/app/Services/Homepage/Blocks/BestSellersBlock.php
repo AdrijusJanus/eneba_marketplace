@@ -2,19 +2,20 @@
 
 namespace App\Services\Homepage\Blocks;
 
-use App\Models\Product;
 use App\Services\Homepage\HomepageBlock;
-use Illuminate\Support\Collection;
+use App\Services\Store\ProductSort;
+use Illuminate\Database\Eloquent\Builder;
 
-class BestSellersBlock implements HomepageBlock
+/** Products that have sold, most sold first. */
+class BestSellersBlock extends HomepageBlock
 {
-    public function items(int $limit): Collection
+    public function filter(Builder $query): void
     {
-        return Product::query()
-            ->active()
-            ->where('sales_count', '>', 0)
-            ->orderByDesc('sales_count')
-            ->limit($limit)
-            ->get();
+        $query->where('sales_count', '>', 0);
+    }
+
+    public function sort(): ProductSort
+    {
+        return ProductSort::BestSelling;
     }
 }

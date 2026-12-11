@@ -162,4 +162,46 @@ class ProductIndexTest extends TestCase
 
         $this->getJson('/api/homepage')->assertOk();
     }
+
+    public function test_show_all_lists_every_product_of_a_homepage_section(): void
+    {
+        $this->product(['title' => 'Half off', 'price' => 10, 'original_price' => 20]);
+        $this->product(['title' => 'Tenth off', 'price' => 9, 'original_price' => 10]);
+        $this->product(['title' => 'Full price', 'price' => 30, 'original_price' => null]);
+
+        // The homepage section links to the store with its own collection and order...
+        $link = collect($this->getJson('/api/homepage')->json('blocks'))->firstWhere('key', 'best-deals')['store_query'];
+        $this->assertSame(['collection' => 'best-deals', 'sort' => 'biggest_discount'], $link);
+
+        // ...and the store shows exactly that section's products, in that order.
+        $this->getJson('/api/products?'.http_build_query($link))
+            ->assertOk()
+            ->assertJsonPath('data.*.title', ['Half off', 'Tenth off'])
+            ->assertJsonPath('collection', ['key' => 'best-deals', 'title' => 'Best deals']);
+    }
+
+    public function test_collection_combines_with_other_filters_and_sorts(): void
+    {
+        $this->product(['title' => 'Steam seller', 'platform' => 'Steam', 'sales_count' => 50]);
+        $this->product(['title' => 'Xbox seller', 'platform' => 'Xbox', 'sales_count' => 90]);
+        $this->product(['title' => 'Unsold', 'platform' => 'Steam', 'sales_count' => 0]);
+
+        $this->assertSame(['Xbox seller', 'Steam seller'], $this->titles('?collection=best-sellers&sort=best_selling'));
+        $this->assertSame(['Steam seller'], $this->titles('?collection=best-sellers&platforms[]=Steam'));
+        $this->assertSame(['Steam seller', 'Xbox seller'], $this->titles('?collection=best-sellers&sort=name_asc'));
+    }
+
+    public function test_sorts_by_rating(): void
+    {
+        $this->product(['title' => 'Good', 'rating' => 4.1]);
+        $this->product(['title' => 'Unrated', 'rating' => null]);
+        $this->product(['title' => 'Great', 'rating' => 4.9]);
+
+        $this->assertSame(['Great', 'Good', 'Unrated'], $this->titles('?sort=top_rated'));
+    }
+
+    public function test_rejects_an_unknown_collection(): void
+    {
+        $this->getJson('/api/products?collection=nope')->assertUnprocessable()->assertJsonValidationErrors('collection');
+    }
 }

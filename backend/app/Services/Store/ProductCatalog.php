@@ -4,6 +4,7 @@ namespace App\Services\Store;
 
 use App\Models\Genre;
 use App\Models\Product;
+use App\Services\Homepage\HomepageService;
 use App\Services\Search\FuzzyMatcher;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,10 +17,13 @@ class ProductCatalog
     /** Most search matches considered, best first. */
     private const MAX_SEARCH_RESULTS = 500;
 
-    public function __construct(private readonly FuzzyMatcher $matcher) {}
+    public function __construct(
+        private readonly FuzzyMatcher $matcher,
+        private readonly HomepageService $homepage,
+    ) {}
 
     /**
-     * @param  array{q?: ?string, platforms?: ?array<int, string>, regions?: ?array<int, string>, genres?: ?array<int, string>, price_min?: mixed, price_max?: mixed}  $filters
+     * @param  array{q?: ?string, collection?: ?string, platforms?: ?array<int, string>, regions?: ?array<int, string>, genres?: ?array<int, string>, price_min?: mixed, price_max?: mixed}  $filters
      * @return LengthAwarePaginator<int, Product>
      */
     public function search(array $filters, ProductSort $sort, int $perPage): LengthAwarePaginator
@@ -49,6 +53,11 @@ class ProductCatalog
      */
     private function applyFilters(Builder $query, array $filters): void
     {
+        // A homepage section's products ("Show all" under the section).
+        if (filled($filters['collection'] ?? null)) {
+            $this->homepage->service($filters['collection'])?->filter($query);
+        }
+
         if (! empty($filters['platforms'])) {
             $query->whereIn('platform', $filters['platforms']);
         }
@@ -122,14 +131,11 @@ class ProductCatalog
             $sort = ProductSort::Newest;
         }
 
-        match ($sort) {
-            ProductSort::Relevance => $this->orderByRanking($query, $ranking),
-            ProductSort::NameAsc => $query->orderBy('title'),
-            ProductSort::NameDesc => $query->orderByDesc('title'),
-            // Products without a release date go last in both directions.
-            ProductSort::Newest => $query->orderByRaw('release_date IS NULL')->orderByDesc('release_date'),
-            ProductSort::Oldest => $query->orderByRaw('release_date IS NULL')->orderBy('release_date'),
-        };
+        if ($sort === ProductSort::Relevance) {
+            $this->orderByRanking($query, $ranking);
+        } else {
+            $sort->apply($query);
+        }
 
         // Stable order when values tie, so pages never repeat or skip products.
         $query->orderBy('id');

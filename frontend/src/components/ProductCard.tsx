@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAddedToCart } from '../hooks/useAddedToCart'
 import { useCart } from '../hooks/useCart'
 import { ValidationError } from '../services/http'
 import type { Product } from '../types/homepage'
@@ -21,6 +22,7 @@ const BUTTON_LABEL: Record<AddState['kind'], string> = {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart()
+  const { showAdded } = useAddedToCart()
   const [state, setState] = useState<AddState>({ kind: 'idle' })
   const resetTimer = useRef<number | undefined>(undefined)
 
@@ -33,7 +35,9 @@ export function ProductCard({ product }: ProductCardProps) {
     setState({ kind: 'adding' })
     try {
       await addItem(product.offer_id)
-      setState({ kind: 'added' })
+      setState({ kind: 'idle' })
+      showAdded()
+      return
     } catch (error) {
       setState({
         kind: 'error',

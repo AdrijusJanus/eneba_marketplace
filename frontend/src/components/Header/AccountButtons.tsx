@@ -1,9 +1,10 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { AccountMenu } from './AccountMenu'
 
-/** "Log in" and "Register", or the signed-in user's email and "Log out". */
+/** "Log in" and "Register", or the signed-in user's profile menu (the email shows inside it). */
 export function AccountButtons() {
-  const { user, checking, logout } = useAuth()
+  const { user, checking } = useAuth()
   const location = useLocation()
 
   if (checking) {
@@ -12,16 +13,7 @@ export function AccountButtons() {
   }
 
   if (user) {
-    return (
-      <>
-        <span className="account-buttons__email" title={user.email}>
-          {user.email}
-        </span>
-        <button type="button" className="header-button" onClick={() => void logout()}>
-          Log out
-        </button>
-      </>
-    )
+    return <AccountMenu />
   }
 
   // After logging in, come back to the page the user was on.

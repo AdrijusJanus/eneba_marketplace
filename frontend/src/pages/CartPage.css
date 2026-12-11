@@ -55,7 +55,7 @@
   height: 44px;
   padding: 0 22px;
   border: 1px solid var(--on-band-border);
-  border-radius: 22px;
+  border-radius: 0;
   font-weight: 600;
   color: var(--on-band);
   text-decoration: none;
@@ -217,8 +217,7 @@
   color: #fde68a;
 }
 
-.discount-applied__remove,
-.cart-item__remove {
+.discount-applied__remove {
   padding: 0;
   border: 0;
   font: inherit;
@@ -228,15 +227,39 @@
   cursor: pointer;
 }
 
-.discount-applied__remove:hover,
-.cart-item__remove:hover {
+.discount-applied__remove:hover {
   text-decoration: underline;
+}
+
+/* Remove item: a square icon button. */
+.cart-item__remove {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--violet-200);
+  background: none;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.cart-item__remove:hover:not(:disabled) {
+  color: #fff;
+  background: #b91c1c;
+}
+
+.cart-item__remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .cart-summary__checkout {
   height: 50px;
   border: 0;
-  border-radius: 25px;
+  border-radius: 0;
   font: inherit;
   font-size: 16px;
   font-weight: 600;
@@ -362,14 +385,14 @@
   display: flex;
   align-items: center;
   border: 1px solid var(--on-band-border);
-  border-radius: 20px;
+  border-radius: 0;
 }
 
 .quantity__button {
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   font: inherit;
   font-size: 18px;
   color: var(--on-band);

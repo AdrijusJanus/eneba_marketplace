@@ -35,8 +35,7 @@ export function OrderSuccessModal({ order }: OrderSuccessModalProps) {
         Purchase successful!
       </h2>
       <p id="order-modal-text" className="order-modal__text">
-        Your digital {order.items.length === 1 && order.items[0].quantity === 1 ? 'product has' : 'products have'} been
-        sent to <strong>{order.email}</strong>.
+        Digital key was sent to your email.
       </p>
 
       <dl className="order-modal__details">

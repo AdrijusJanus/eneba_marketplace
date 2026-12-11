@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\FooterController;
 use App\Http\Controllers\Api\HomepageController;
 use App\Http\Controllers\Api\LocaleController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -52,3 +53,6 @@ Route::middleware('auth:sanctum')->prefix('checkout')->group(function () {
     Route::get('/payment-methods', [CheckoutController::class, 'paymentMethods']);
     Route::post('/', [CheckoutController::class, 'store'])->middleware('throttle:10,1');
 });
+
+// Order history: the signed-in user's past orders, newest first.
+Route::middleware('auth:sanctum')->get('/orders', [OrderController::class, 'index']);

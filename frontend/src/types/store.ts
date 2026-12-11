@@ -1,9 +1,19 @@
 import type { Product } from './homepage'
 
-export type ProductSort = 'relevance' | 'newest' | 'oldest' | 'name_asc' | 'name_desc'
+export type ProductSort =
+  | 'relevance'
+  | 'newest'
+  | 'oldest'
+  | 'name_asc'
+  | 'name_desc'
+  | 'best_selling'
+  | 'top_rated'
+  | 'biggest_discount'
 
 export interface StoreQuery {
   q: string
+  /** A homepage section's key ("Show all"), e.g. "best-deals"; '' for the whole store. */
+  collection: string
   platforms: string[]
   regions: string[]
   genres: string[]
@@ -25,6 +35,8 @@ export interface PaginationMeta {
 export interface ProductListResponse {
   data: Product[]
   meta: PaginationMeta
+  /** The homepage section being shown, if any. */
+  collection: { key: string; title: string } | null
 }
 
 export interface FilterOption {

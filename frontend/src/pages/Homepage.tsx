@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ProductCarousel } from '../components/ProductCarousel'
 import { useHomepage } from '../hooks/useHomepage'
 import { sectionId } from '../services/homepage'
@@ -49,6 +49,15 @@ export default function Homepage() {
               {block.subtitle && <p>{block.subtitle}</p>}
             </header>
             <ProductCarousel products={block.items} label={block.title} />
+            <div className="homepage-block__footer">
+              <Link
+                to={`/store?${new URLSearchParams(block.store_query).toString()}`}
+                className="homepage-block__show-all"
+                aria-label={`Show all: ${block.title}`}
+              >
+                Show all
+              </Link>
+            </div>
           </section>
         ))}
     </main>

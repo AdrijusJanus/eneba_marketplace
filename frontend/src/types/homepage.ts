@@ -24,6 +24,8 @@ export interface HomepageBlock {
   key: string
   title: string
   subtitle: string | null
+  /** Store URL parameters that list every product of this section ("Show all"). */
+  store_query: Record<string, string>
   items: Product[]
 }
 

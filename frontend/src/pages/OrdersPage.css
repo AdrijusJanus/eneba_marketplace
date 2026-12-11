@@ -1,0 +1,142 @@
+.orders-page {
+  flex: 1;
+  padding: 40px var(--page-inline) 64px;
+  color: var(--on-band-muted);
+  background: var(--band-2);
+}
+
+.orders-panel {
+  padding: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--violet-900);
+}
+
+.orders-panel__title {
+  margin: 0 0 20px;
+  font-size: 26px;
+  color: var(--on-band);
+}
+
+.orders-page__notice {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--on-band);
+}
+
+.orders-page__notice--error {
+  color: #fca5a5;
+}
+
+.orders-page__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0;
+}
+
+.orders-page__button {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 22px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  background: var(--accent);
+}
+
+.orders-page__button:hover {
+  background: #5b21b6;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.orders-table th {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.orders-table td {
+  padding: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--on-band);
+}
+
+.orders-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.orders-table__number {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 14px;
+}
+
+.orders-table__title {
+  font-weight: 600;
+}
+
+.orders-table th.orders-table__amount,
+.orders-table td.orders-table__amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.orders-table td.orders-table__amount {
+  font-weight: 700;
+}
+
+.orders-table__status {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #14532d;
+  background: #86efac;
+}
+
+/* Narrow screens: each order becomes a card with labelled rows. */
+@media (max-width: 760px) {
+  .orders-panel {
+    padding: 20px;
+  }
+
+  .orders-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .orders-table tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .orders-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .orders-table td::before {
+    content: attr(data-label);
+    font-weight: 400;
+    text-align: left;
+    color: var(--on-band-muted);
+  }
+}

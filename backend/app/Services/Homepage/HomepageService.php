@@ -63,9 +63,24 @@ class HomepageService
             'key' => $key,
             'title' => $definition['title'],
             'subtitle' => $definition['subtitle'] ?? null,
+            // "Show all": the store query that lists every product of this block.
+            'store_query' => ['collection' => $key, 'sort' => $service->sort()->value],
             // Cards carry the cheapest offer so "Add to cart" works straight from them.
             'items' => ProductResource::collection($items->loadMissing('cheapestOffer'))->resolve(),
         ];
+    }
+
+    /** The block for a key, e.g. to filter the store by it; null if unknown. */
+    public function service(string $key): ?HomepageBlock
+    {
+        $definition = $this->definitions()[$key] ?? null;
+
+        return $definition === null ? null : $this->container->make($definition['service']);
+    }
+
+    public function title(string $key): ?string
+    {
+        return $this->definitions()[$key]['title'] ?? null;
     }
 
     public function has(string $key): bool

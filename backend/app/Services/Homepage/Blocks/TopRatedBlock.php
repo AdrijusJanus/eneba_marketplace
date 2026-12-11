@@ -2,20 +2,20 @@
 
 namespace App\Services\Homepage\Blocks;
 
-use App\Models\Product;
 use App\Services\Homepage\HomepageBlock;
-use Illuminate\Support\Collection;
+use App\Services\Store\ProductSort;
+use Illuminate\Database\Eloquent\Builder;
 
-class TopRatedBlock implements HomepageBlock
+/** Rated products, best rated first. */
+class TopRatedBlock extends HomepageBlock
 {
-    public function items(int $limit): Collection
+    public function filter(Builder $query): void
     {
-        return Product::query()
-            ->active()
-            ->whereNotNull('rating')
-            ->orderByDesc('rating')
-            ->orderByDesc('sales_count')
-            ->limit($limit)
-            ->get();
+        $query->whereNotNull('rating');
+    }
+
+    public function sort(): ProductSort
+    {
+        return ProductSort::TopRated;
     }
 }

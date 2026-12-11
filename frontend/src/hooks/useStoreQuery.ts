@@ -15,6 +15,9 @@ const SORT_OPTIONS: SortOption[] = [
   { value: 'oldest', label: 'Oldest first' },
   { value: 'name_asc', label: 'Name: A to Z' },
   { value: 'name_desc', label: 'Name: Z to A' },
+  { value: 'best_selling', label: 'Best selling' },
+  { value: 'top_rated', label: 'Top rated' },
+  { value: 'biggest_discount', label: 'Biggest discount' },
 ]
 
 /** The sort options that apply: "Best match" only when there is a search. */
@@ -54,6 +57,7 @@ export function useStoreQuery(): [StoreQuery, (change: StoreQueryChange) => void
 
     return {
       q,
+      collection: searchParams.get('collection') ?? '',
       platforms: searchParams.getAll('platform'),
       regions: searchParams.getAll('region'),
       genres: searchParams.getAll('genre'),
@@ -72,6 +76,7 @@ export function useStoreQuery(): [StoreQuery, (change: StoreQueryChange) => void
       const params = new URLSearchParams()
 
       if (next.q) params.set('q', next.q)
+      if (next.collection) params.set('collection', next.collection)
       next.platforms.forEach((value) => params.append('platform', value))
       next.regions.forEach((value) => params.append('region', value))
       next.genres.forEach((value) => params.append('genre', value))

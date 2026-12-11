@@ -45,8 +45,8 @@
 
 .bank-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -56,8 +56,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
+  gap: 20px;
+  min-height: 88px;
+  padding: 18px 24px;
   border: 2px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.05);
@@ -97,10 +98,10 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   border-radius: 10px;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--violet-900);
   background: var(--violet-200);
@@ -108,21 +109,21 @@
 
 .bank-option__name {
   flex: 1;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   color: var(--on-band);
 }
 
 .bank-option__check {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border: 2px solid var(--on-band-border);
   border-radius: 50%;
 }
 
 .bank-option[data-selected='true'] .bank-option__check {
-  border: 6px solid var(--violet-200);
+  border: 7px solid var(--violet-200);
   background: var(--violet-900);
 }
 
@@ -201,7 +202,7 @@
 .checkout-order__continue {
   height: 50px;
   border: 0;
-  border-radius: 25px;
+  border-radius: 0;
   font: inherit;
   font-size: 16px;
   font-weight: 600;
@@ -343,7 +344,7 @@
   height: 44px;
   padding: 0 22px;
   border: 1px solid var(--on-band-border);
-  border-radius: 22px;
+  border-radius: 0;
   font-weight: 600;
   color: var(--on-band);
   text-decoration: none;

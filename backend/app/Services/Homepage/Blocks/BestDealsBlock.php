@@ -2,19 +2,20 @@
 
 namespace App\Services\Homepage\Blocks;
 
-use App\Models\Product;
 use App\Services\Homepage\HomepageBlock;
-use Illuminate\Support\Collection;
+use App\Services\Store\ProductSort;
+use Illuminate\Database\Eloquent\Builder;
 
-class BestDealsBlock implements HomepageBlock
+/** Discounted products, biggest discount first. */
+class BestDealsBlock extends HomepageBlock
 {
-    public function items(int $limit): Collection
+    public function filter(Builder $query): void
     {
-        return Product::query()
-            ->active()
-            ->discounted()
-            ->orderByRaw('(original_price - price) / original_price DESC')
-            ->limit($limit)
-            ->get();
+        $query->discounted();
+    }
+
+    public function sort(): ProductSort
+    {
+        return ProductSort::BiggestDiscount;
     }
 }

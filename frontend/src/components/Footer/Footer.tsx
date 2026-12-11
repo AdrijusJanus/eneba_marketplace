@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getFooter } from '../../services/footer'
 import type { FooterLink } from '../../types/footer'
-import { ApiStatus } from './ApiStatus'
 import './Footer.css'
 
 export function Footer() {
@@ -33,10 +32,6 @@ export function Footer() {
           </ul>
         </nav>
       )}
-
-      <div className="site-footer__meta">
-        <ApiStatus />
-      </div>
     </footer>
   )
 }

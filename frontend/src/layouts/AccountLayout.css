@@ -1,0 +1,26 @@
+.account-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 88px;
+  padding: 0 var(--page-inline);
+  color: var(--on-band);
+  background: var(--band-1);
+}
+
+.account-header__logo {
+  display: flex;
+}
+
+.account-header__logo:focus-visible {
+  outline: 2px solid var(--on-band);
+  outline-offset: 3px;
+}
+
+.account-header__user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}

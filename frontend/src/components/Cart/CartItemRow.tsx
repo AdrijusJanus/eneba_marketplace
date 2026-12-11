@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../../hooks/useCart'
 import type { CartItem } from '../../types/cart'
+import { TrashIcon } from '../Header/icons'
 import { formatMoney } from '../../utils/money'
 
 interface CartItemRowProps {
@@ -88,9 +89,11 @@ export function CartItemRow({ item }: CartItemRowProps) {
           type="button"
           className="cart-item__remove"
           disabled={busy}
+          aria-label={`Remove ${item.product.title} from cart`}
+          title="Remove"
           onClick={() => run(() => removeItem(item.id))}
         >
-          Remove
+          <TrashIcon />
         </button>
       </div>
     </li>

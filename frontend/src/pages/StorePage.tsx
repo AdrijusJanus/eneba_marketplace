@@ -58,13 +58,24 @@ export default function StorePage() {
     <main className="store">
       <div className="store__header">
         <div>
-          <h1 className="store__title">{query.q ? `Results for “${query.q}”` : 'Store'}</h1>
+          <h1 className="store__title">
+            {query.q ? `Results for “${query.q}”` : (data?.collection?.title ?? 'Store')}
+          </h1>
           {data && (
             <p className="store__count">
               {total} {total === 1 ? 'product' : 'products'}
               {query.q && (
                 <button type="button" className="store__clear-search" onClick={() => updateQuery({ q: '' })}>
                   Clear search
+                </button>
+              )}
+              {query.collection && (
+                <button
+                  type="button"
+                  className="store__clear-search"
+                  onClick={() => updateQuery({ collection: '', sort: query.q ? 'relevance' : 'newest' })}
+                >
+                  Show all products
                 </button>
               )}
             </p>

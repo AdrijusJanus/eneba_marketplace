@@ -29,23 +29,6 @@
   color: var(--violet-200);
 }
 
-.site-footer__meta {
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.api-status {
-  font-size: 13px;
-}
-
-.api-status[data-state='ok'] {
-  color: #86efac;
-}
-
-.api-status[data-state='error'] {
-  color: #fca5a5;
-}
-
 @media (max-width: 768px) {
   .site-footer {
     padding: 32px var(--page-inline) 16px;

@@ -2,20 +2,20 @@
 
 namespace App\Services\Homepage\Blocks;
 
-use App\Models\Product;
 use App\Services\Homepage\HomepageBlock;
-use Illuminate\Support\Collection;
+use App\Services\Store\ProductSort;
+use Illuminate\Database\Eloquent\Builder;
 
-class NewReleasesBlock implements HomepageBlock
+/** Released games, most recent first. */
+class NewReleasesBlock extends HomepageBlock
 {
-    public function items(int $limit): Collection
+    public function filter(Builder $query): void
     {
-        return Product::query()
-            ->active()
-            ->whereNotNull('release_date')
-            ->where('release_date', '<=', now())
-            ->orderByDesc('release_date')
-            ->limit($limit)
-            ->get();
+        $query->whereNotNull('release_date')->where('release_date', '<=', now());
+    }
+
+    public function sort(): ProductSort
+    {
+        return ProductSort::Newest;
     }
 }

@@ -23,6 +23,7 @@ class ProductIndexRequest extends FormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
+            'collection' => ['nullable', 'string', Rule::in(array_keys(config('homepage.blocks', [])))],
             'platforms' => ['nullable', 'array', 'max:20'],
             'platforms.*' => ['string', 'max:50'],
             'regions' => ['nullable', 'array', 'max:20'],
